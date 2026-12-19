@@ -1,0 +1,9 @@
+.DS_Store
+.env*
+*.pem
+*.key
+*.log
+.preview/
+.audit/
+node_modules/
+.next/

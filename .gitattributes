@@ -1,0 +1,7 @@
+*.pdf binary
+/index.html linguist-generated=true -text
+/index.txt linguist-generated=true -text
+/__next.*.txt linguist-generated=true -text
+# Keep compiled artifacts and upstream font licenses byte-for-byte intact.
+/_next/** linguist-generated=true -text whitespace=-blank-at-eol
+/web/app/fonts/*-OFL.txt linguist-vendored=true -text whitespace=-blank-at-eol

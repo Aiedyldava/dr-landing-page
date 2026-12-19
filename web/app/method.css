@@ -1,0 +1,348 @@
+.industries .chapter h2 {
+  font-size: clamp(40px, 3.9vw, 66px);
+}
+.sector-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px 4.25%;
+  margin-top: clamp(40px, 4.5vw, 82px);
+}
+.sector {
+  position: relative;
+  display: flex;
+  gap: clamp(16px, 1.45vw, 28px);
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+.sector h3 {
+  font-size: clamp(19px, 1.5vw, 25px);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+}
+.sector p {
+  margin-top: 8px;
+  font-size: clamp(15px, 1.08vw, 18px);
+  line-height: 1.68;
+  font-weight: 450;
+  color: var(--body);
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.sector > svg {
+  color: var(--blue);
+  transition: transform 0.55s var(--motion);
+}
+.sector:hover svg {
+  transform: translateY(-4px) rotate(-6deg);
+}
+.sector:before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.72s var(--motion);
+}
+.sector:hover:before {
+  transform: scaleX(1);
+}
+.method {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(145deg, #0746c5, #075ae0 64%, #034bcc);
+  color: white;
+}
+.method::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(55% 65% at 6% 90%, #00b2e299, transparent);
+}
+.method-layout {
+  display: grid;
+  grid-template-columns: 43% 49.5%;
+  align-items: start;
+  justify-content: space-between;
+}
+/* Extend the sticky column through the last step without changing the measured timeline. */
+@media (min-width: 761px) {
+  .method {
+    padding-bottom: 0;
+  }
+  .steps {
+    margin-bottom: var(--edge);
+  }
+}
+.method .eyeline {
+  color: white;
+}
+.method .eyeline::before {
+  background: linear-gradient(90deg, #50ffce 0 40%, transparent 40% 60%, currentColor 60%);
+}
+.method .body-copy {
+  color: #e4f0ff;
+}
+.method-intro {
+  position: sticky;
+  top: calc(var(--bar) + 6vh);
+}
+.method-intro .chapter h2 {
+  max-width: 8em;
+}
+.method-intro .body-copy {
+  margin-top: 24px;
+  max-width: 26em;
+}
+.steps {
+  position: relative;
+  --size: 54px;
+}
+.rail {
+  position: absolute;
+  left: calc(var(--size) / 2 - 1px);
+  top: 4px;
+  bottom: 2px;
+  background: #ffffff42;
+  width: 1.5px;
+  list-style: none;
+  mask-image: linear-gradient(#000 84%, transparent);
+}
+.rail > div {
+  width: 100%;
+  height: 100%;
+  background: #45f8c0;
+  transform-origin: 50% 0;
+}
+.step {
+  display: flex;
+  gap: clamp(23px, 2.25vw, 42px);
+  position: relative;
+}
+.step:not(:last-child) {
+  padding-bottom: clamp(55px, 5.35vw, 95px);
+}
+.step-index {
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #0654d6;
+  border: 1px solid #a7c8ff;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  font-weight: 660;
+  border-radius: 50%;
+  transition:
+    background 0.46s,
+    color 0.46s,
+    border-color 0.46s,
+    box-shadow 0.46s;
+}
+.step[data-past="true"] .step-index {
+  background: #5dffcd;
+  color: var(--navy);
+  border-color: #5dffcd;
+  box-shadow: 0 0 0 7px #2afcce1f;
+}
+.step h3 {
+  font-size: clamp(22px, 1.97vw, 36px);
+  font-weight: 630;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  margin: 7px 0 13px;
+}
+.step p {
+  max-width: 33em;
+}
+.blueprint {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: min(100%, 420px);
+  height: clamp(215px, 21vw, 345px);
+  margin-top: 34px;
+  perspective: 880px;
+}
+.layers {
+  position: relative;
+  height: 80%;
+  width: 49%;
+  transform-style: preserve-3d;
+  margin-top: -9%;
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translateY(-32%) rotateX(62deg) rotateZ(-45deg);
+  border-radius: 10%;
+  border: 1.5px solid #cbf6ffb5;
+  background: linear-gradient(120deg, #09d5e230, #6db6ffa3), #0749c4ae;
+  box-shadow:
+    -3px 4px #8ddff8b0,
+    -10px 8px 32px #0738994d;
+  transition:
+    background 0.5s,
+    box-shadow 0.6s,
+    translate 0.65s var(--motion);
+  overflow: hidden;
+}
+.sheet i {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#c8faff6b 1px, transparent 1px),
+    linear-gradient(90deg, #c8faff6b 1px, transparent 1px);
+  background-size: 16.6667% 16.6667%;
+}
+.sheet[data-lit="true"] {
+  background: #21eabaed;
+  box-shadow:
+    -3px 4px #a4ffe8,
+    -8px 12px 38px #00f7c595;
+  translate: 0 -10px;
+}
+.sheet[data-lit="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, #fff9, transparent 65%);
+  animation: gloss 3.2s ease-in-out infinite;
+}
+@keyframes gloss {
+  0% {
+    translate: -100% 0;
+  }
+  70%,
+  100% {
+    translate: 100% 0;
+  }
+}
+@media (max-width: 1100px) {
+  .steps {
+    --size: 46px;
+  }
+  .sector-list {
+    gap: 40px 3%;
+  }
+  .sector {
+    gap: 14px;
+  }
+  .sector svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-width: 960px) {
+  .sector-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px 6%;
+  }
+  .method-layout {
+    grid-template-columns: 40% 54%;
+  }
+  .steps {
+    --size: 40px;
+  }
+  .step {
+    gap: 18px;
+  }
+  .step h3 {
+    font-size: 21px;
+    margin-top: 5px;
+  }
+  .step p {
+    font-size: 15px;
+  }
+  .step-index {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .method-layout {
+    display: block;
+  }
+  .method-intro {
+    position: relative;
+    top: auto;
+  }
+  .method-intro .chapter h2 {
+    max-width: 65%;
+  }
+  .method-intro .body-copy {
+    margin-top: 21px;
+    max-width: 34em;
+  }
+  .blueprint {
+    position: absolute;
+    top: 1%;
+    right: 0;
+    margin: 0;
+    width: 31%;
+    height: 70%;
+    max-height: 130px;
+  }
+  .layers {
+    width: 62%;
+    height: 78%;
+  }
+  .steps {
+    margin-top: 46px;
+  }
+  .step h3 {
+    margin-bottom: 10px;
+  }
+  .step:not(:last-child) {
+    padding-bottom: 36px;
+  }
+  .step p {
+    max-width: none;
+  }
+}
+@media (max-width: 600px) {
+  .industries .chapter h2 {
+    font-size: clamp(32px, 8.9vw, 46px);
+  }
+  .sector-list {
+    margin-top: 34px;
+    gap: 27px 6%;
+  }
+  .sector {
+    padding-top: 20px;
+    display: block;
+  }
+  .sector svg {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 11px;
+  }
+  .sector p {
+    font-size: 14px;
+    line-height: 1.56;
+  }
+  .sector h3 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 374px) {
+  .steps {
+    --size: 34px;
+  }
+  .step {
+    gap: 13px;
+  }
+  .step h3 {
+    font-size: 19px;
+  }
+  .sector p {
+    font-size: 13px;
+  }
+  .sector h3 {
+    font-size: 16px;
+  }
+}
