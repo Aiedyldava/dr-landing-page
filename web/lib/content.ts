@@ -289,6 +289,7 @@ const id = {
     feedback: {
       idle: "FormSubmit meneruskan pesan ke tim kami dan menyimpannya selama 30 hari.",
       sending: "Mohon tunggu sebentar.",
+      waiting: "Masih menunggu konfirmasi. Biarkan halaman ini terbuka.",
       sent: "Pesan terkirim. Terima kasih! Kami akan membalas melalui email.",
       pending: "Pengiriman tertunda. Anda juga bisa menghubungi kami lewat",
       failed: "Pengiriman belum terkonfirmasi. Coba lagi atau hubungi kami lewat",
@@ -549,6 +550,7 @@ const en: Dict = {
     feedback: {
       idle: "FormSubmit forwards your message to our team and stores it for 30 days.",
       sending: "Please wait a moment.",
+      waiting: "Still waiting for confirmation. Please keep this page open.",
       sent: "Message sent. Thank you! We’ll reply by email.",
       pending: "Delivery is pending. You can also reach us on",
       failed: "We couldn’t confirm delivery. Try again or reach us on",

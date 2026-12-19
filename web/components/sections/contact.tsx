@@ -84,7 +84,7 @@ function DirectContact() {
 
 const required = ["name", "email", "message"] as const;
 type Field = (typeof required)[number];
-type Submission = "idle" | "sending" | "sent" | "pending" | "failed";
+type Submission = "idle" | "sending" | "waiting" | "sent" | "pending" | "failed";
 
 export function Contact({
   interest,
@@ -98,7 +98,7 @@ export function Contact({
     lang,
   } = useLanguage();
   const [status, setStatus] = useState<Submission>("idle");
-  const sending = status === "sending";
+  const sending = status === "sending" || status === "waiting";
   const [invalid, setInvalid] = useState<Field[]>([]);
   const [mistyped, setMistyped] = useState(false);
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -129,7 +129,8 @@ export function Contact({
 
     setStatus("sending");
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    const reminder = window.setTimeout(() => setStatus("waiting"), 8_000);
+    const timeout = window.setTimeout(() => controller.abort(), 60_000);
     try {
       const response = await fetch("https://formsubmit.co/ajax/" + info.email, {
         method: "POST",
@@ -153,6 +154,7 @@ export function Contact({
     } catch {
       setStatus("failed");
     } finally {
+      window.clearTimeout(reminder);
       window.clearTimeout(timeout);
     }
   }
@@ -245,12 +247,22 @@ export function Contact({
             <div className="send" data-status={status}>
               <button type="submit" className="pill mint" disabled={sending}>
                 {sending ? c.sending : c.submit}
-                {status === "sent" ? <Check size={18} weight="bold" /> : <ArrowUpRight size={18} weight="bold" />}
+                {status === "sent" ? (
+                  <Check size={18} weight="bold" />
+                ) : (
+                  <ArrowUpRight size={18} weight="bold" />
+                )}
               </button>
               <p role="status">
                 {c.feedback[status]}
                 {(status === "pending" || status === "failed") && (
-                  <> <a href={info.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</>
+                  <>
+                    {" "}
+                    <a href={info.whatsappHref} target="_blank" rel="noopener noreferrer">
+                      WhatsApp
+                    </a>
+                    .
+                  </>
                 )}
               </p>
             </div>
