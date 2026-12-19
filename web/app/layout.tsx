@@ -55,9 +55,19 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/studio/social.jpg"] },
 };
 
+// Keep HTTP bookmarks working when the Pages origin cannot enforce HTTPS behind the proxy.
+const preferHttps = `
+  if (location.protocol === "http:" && ["aetheris.id", "www.aetheris.id"].includes(location.hostname)) {
+    location.replace("https://www.aetheris.id" + location.pathname + location.search + location.hash);
+  }
+`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id" className={headline.variable + " " + jakarta.variable}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preferHttps }} />
+      </head>
       <body>
         <script
           type="application/ld+json"
