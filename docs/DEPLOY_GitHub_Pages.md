@@ -21,9 +21,15 @@ npm --prefix web run pages
 python3 -m http.server 4387 --bind 127.0.0.1 --protocol HTTP/1.1
 ```
 
-Check [the homepage](http://127.0.0.1:4387/) in both languages, the mobile menu, all service choices, project links, motion controls, PDF and contact form. Check [the original product page](http://127.0.0.1:4387/dr/) too. A form submission opens a local email draft. Do not send a message during smoke tests.
+Check [the homepage](http://127.0.0.1:4387/) in both languages, the mobile menu, all service choices, project links, motion controls, PDF and contact form. Check [the original product page](http://127.0.0.1:4387/dr/) too. The contact endpoint is real even in local previews. Intercept outbound form requests during routine tests.
 
 Stage the intended source edits and the corresponding output. Review `git status`, `git diff --cached --stat` and `git diff --cached --check`. Keep hashed files from the previous release available while cached HTML can reference them. A push to `main` publishes the staged release once committed.
+
+## Contact form
+
+The form posts to [FormSubmit](https://formsubmit.co/documentation) using the public address in `web/lib/content.ts`. After a recipient change, submit one authorized test from the live domain and confirm the activation email in the destination mailbox. Check spam before retrying. [Pending submissions](https://formsubmit.co/help) may be forwarded when the form is activated. Keep activation links and mailbox credentials private.
+
+For routine browser tests, intercept the AJAX POST before filling any fields. Exercise both languages and check that an invalid email makes no request. Verify the topic, sender email and message in the request. Return HTTP 200 with `{"success":"false"}`, a prompt for activation, a network error and a 5xx response separately. The form should preserve all fields in those cases. Return HTTP 200 with `{"success":"true"}` to check that the confirmation appears and fields reset. Verify actual inbox delivery separately with a clearly labeled test message after activation.
 
 ## Verify or recover
 

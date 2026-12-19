@@ -84,6 +84,7 @@ function DirectContact() {
 
 const required = ["name", "email", "message"] as const;
 type Field = (typeof required)[number];
+type Submission = "idle" | "sending" | "sent" | "pending" | "failed";
 
 export function Contact({
   interest,
@@ -96,11 +97,13 @@ export function Contact({
     t: { contact: c },
     lang,
   } = useLanguage();
-  const [drafted, setDrafted] = useState(false);
+  const [status, setStatus] = useState<Submission>("idle");
+  const sending = status === "sending";
   const [invalid, setInvalid] = useState<Field[]>([]);
   const [mistyped, setMistyped] = useState(false);
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sending) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const value = (key: string) => String(data.get(key) || "").trim();
@@ -115,24 +118,43 @@ export function Contact({
       return;
     }
 
-    const service = c.choices[interest];
-    const subject = c.draft + " - " + service + " - " + (value("company") || value("name"));
-    const body = [
-      c.name + ": " + value("name"),
-      c.email + ": " + value("email"),
-      ...(value("company") ? [c.company + ": " + value("company")] : []),
-      c.interest + ": " + service,
-      "",
-      value("message").replace(/\r?\n/g, "\r\n"),
-    ].join("\r\n");
-    setDrafted(true);
-    window.location.href =
-      "mailto:" +
-      info.email +
-      "?subject=" +
-      encodeURIComponent(subject) +
-      "&body=" +
-      encodeURIComponent(body);
+    if (value("_honey")) {
+      setStatus("failed");
+      return;
+    }
+    for (const key of required) data.set(key, value(key));
+    if (value("company")) data.set("company", value("company"));
+    else data.delete("company");
+    data.set("interest", c.choices[interest]);
+
+    setStatus("sending");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/" + info.email, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: data,
+        referrerPolicy: "origin",
+        redirect: "error",
+        signal: controller.signal,
+      });
+      const result = await response.json();
+      // FormSubmit can return a 200 with an activation prompt or a string "false".
+      if (/activat|actived/i.test(result?.message)) {
+        setStatus("pending");
+      } else if (response.ok && (result?.success === true || result?.success === "true")) {
+        form.reset();
+        onSelect("general");
+        setStatus("sent");
+      } else {
+        setStatus("failed");
+      }
+    } catch {
+      setStatus("failed");
+    } finally {
+      window.clearTimeout(timeout);
+    }
   }
 
   function field(key: Field) {
@@ -141,6 +163,7 @@ export function Contact({
       id: key,
       name: key,
       required: true,
+      readOnly: sending,
       "aria-invalid": error,
       "aria-describedby": error ? key + "-error" : undefined,
       onInput: () => {
@@ -178,20 +201,26 @@ export function Contact({
         </div>
         <Reveal className="brief" delay={100}>
           <form
-            action={"mailto:" + info.email}
+            action={"https://formsubmit.co/" + info.email}
             method="post"
-            encType="text/plain"
+            ref={(form) => {
+              // Keep native validation until the custom submit handler is ready.
+              if (form) form.noValidate = true;
+            }}
             onSubmit={handleSubmit}
-            noValidate
-            onChange={() => setDrafted(false)}
+            onChange={() => setStatus("idle")}
           >
+            <input type="hidden" name="_subject" value={c.subject + " - " + c.choices[interest]} />
+            <input type="hidden" name="_url" value={info.websiteHref + "/"} />
+            <input type="hidden" name="_template" value="table" />
+            <input type="text" name="_honey" hidden autoComplete="off" tabIndex={-1} />
             {field("name")}
             {field("email")}
             <div className="field">
               <label htmlFor="company">
                 {c.company} <span>({c.optional})</span>
               </label>
-              <input id="company" name="company" autoComplete="organization" />
+              <input id="company" name="company" autoComplete="organization" readOnly={sending} />
             </div>
             <div className="field">
               <label htmlFor="interest">{c.interest}</label>
@@ -200,6 +229,7 @@ export function Contact({
                   name="interest"
                   id="interest"
                   value={interest}
+                  disabled={sending}
                   onChange={(event) => onSelect(event.target.value as Interest)}
                 >
                   {interests.map((value) => (
@@ -212,12 +242,17 @@ export function Contact({
               </div>
             </div>
             {field("message")}
-            <div className="send">
-              <button type="submit" className="pill mint">
-                {c.submit}
-                <ArrowUpRight size={18} weight="bold" />
+            <div className="send" data-status={status}>
+              <button type="submit" className="pill mint" disabled={sending}>
+                {sending ? c.sending : c.submit}
+                {status === "sent" ? <Check size={18} weight="bold" /> : <ArrowUpRight size={18} weight="bold" />}
               </button>
-              <p role="status">{drafted ? c.help : c.note}</p>
+              <p role="status">
+                {c.feedback[status]}
+                {(status === "pending" || status === "failed") && (
+                  <> <a href={info.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</>
+                )}
+              </p>
             </div>
           </form>
         </Reveal>

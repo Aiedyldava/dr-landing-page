@@ -212,6 +212,10 @@ footer {
 .pill.mint:hover {
   background: #a2ffe4;
 }
+.send button:disabled {
+  cursor: wait;
+  transform: none;
+}
 .send p {
   color: #c7d6ef;
   font-size: 13px;
@@ -219,6 +223,17 @@ footer {
   line-height: 1.6;
   text-wrap: pretty;
   max-width: 27em;
+}
+.send[data-status="sent"] p {
+  color: #5dffcf;
+}
+.send[data-status="failed"] p,
+.send[data-status="pending"] p {
+  color: #ffc3bc;
+}
+.send p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .footer-nav,
 footer nav,
@@ -389,6 +404,7 @@ footer nav,
     font-size: 15px;
   }
   .send p {
+    width: 100%;
     max-width: none;
     text-align: center;
   }
