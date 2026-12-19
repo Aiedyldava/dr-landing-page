@@ -98,6 +98,7 @@ export function Contact({
     lang,
   } = useLanguage();
   const [status, setStatus] = useState<Submission>("idle");
+  const [draft, setDraft] = useState("");
   const sending = status === "sending" || status === "waiting";
   const [invalid, setInvalid] = useState<Field[]>([]);
   const [mistyped, setMistyped] = useState(false);
@@ -118,8 +119,22 @@ export function Contact({
       return;
     }
 
+    function offerAlternative(reason: "failed" | "pending") {
+      const body = [
+        c.name + ": " + value("name"),
+        c.email + ": " + value("email"),
+        ...(value("company") ? [c.company + ": " + value("company")] : []),
+        c.interest + ": " + c.choices[interest],
+        "",
+        value("message").replace(/\r?\n/g, "\r\n"),
+      ].join("\r\n");
+      const subject = encodeURIComponent(value("_subject"));
+      setDraft(`mailto:${info.email}?subject=${subject}&body=${encodeURIComponent(body)}`);
+      setStatus(reason);
+    }
+
     if (value("_honey")) {
-      setStatus("failed");
+      offerAlternative("failed");
       return;
     }
     for (const key of required) data.set(key, value(key));
@@ -127,10 +142,11 @@ export function Contact({
     else data.delete("company");
     data.set("interest", c.choices[interest]);
 
+    setDraft("");
     setStatus("sending");
     const controller = new AbortController();
     const reminder = window.setTimeout(() => setStatus("waiting"), 8_000);
-    const timeout = window.setTimeout(() => controller.abort(), 60_000);
+    const timeout = window.setTimeout(() => controller.abort(), 120_000);
     try {
       const response = await fetch("https://formsubmit.co/ajax/" + info.email, {
         method: "POST",
@@ -143,16 +159,16 @@ export function Contact({
       const result = await response.json();
       // FormSubmit can return a 200 with an activation prompt or a string "false".
       if (/activat|actived/i.test(result?.message)) {
-        setStatus("pending");
+        offerAlternative("pending");
       } else if (response.ok && (result?.success === true || result?.success === "true")) {
         form.reset();
         onSelect("general");
         setStatus("sent");
       } else {
-        setStatus("failed");
+        offerAlternative("failed");
       }
     } catch {
-      setStatus("failed");
+      offerAlternative("failed");
     } finally {
       window.clearTimeout(reminder);
       window.clearTimeout(timeout);
@@ -210,7 +226,10 @@ export function Contact({
               if (form) form.noValidate = true;
             }}
             onSubmit={handleSubmit}
-            onChange={() => setStatus("idle")}
+            onChange={() => {
+              setDraft("");
+              setStatus("idle");
+            }}
           >
             <input type="hidden" name="_subject" value={c.subject + " - " + c.choices[interest]} />
             <input type="hidden" name="_url" value={info.websiteHref + "/"} />
@@ -255,7 +274,12 @@ export function Contact({
               </button>
               <p role="status">
                 {c.feedback[status]}
-                {(status === "pending" || status === "failed") && (
+                {draft && (
+                  <>
+                    {" "}<a href={draft}>{c.openDraft}</a> {c.or}
+                  </>
+                )}
+                {(draft || status === "waiting") && (
                   <>
                     {" "}
                     <a href={info.whatsappHref} target="_blank" rel="noopener noreferrer">

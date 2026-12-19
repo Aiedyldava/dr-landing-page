@@ -35,7 +35,7 @@ The contact section uses a solid navy background. The default inquiry is a gener
 
 The discussion buttons in the service and project details select a topic in the inquiry form. Visitors enter a name, email address, optional company and message. The form sends these fields and the topic to [FormSubmit](https://formsubmit.co/ajax-documentation) for delivery to `info.email`. The visitor's email is the reply address. FormSubmit [retains submissions for 30 days](https://formsubmit.co/help). Avoid collecting confidential information.
 
-The page confirms a submission only when FormSubmit accepts it. Inbox delivery is a separate check. Activation prompts, timeouts and failed responses preserve the visitor's entries and offer a WhatsApp link. The email link still opens the visitor's email app. Without JavaScript the form uses a standard HTTPS POST to FormSubmit.
+The page confirms a submission only when FormSubmit accepts it. Inbox delivery is a separate check. After eight seconds the page displays a wait message and WhatsApp link. The original request can run for up to two minutes without automatic retries. Activation prompts, timeouts and failed responses preserve the entries and offer a prefilled email draft or WhatsApp. Only an explicit click opens the visitor's email app. Without JavaScript the form uses a standard HTTPS POST to FormSubmit.
 
 ## GitHub Pages
 
